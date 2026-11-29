@@ -514,7 +514,7 @@ class Resizer
     {
         $modified = false;
         // resize to max values
-        if ($this->transformed && $this->needsResizing()) {
+        if ($this->transformed instanceof Image_Backend && $this->needsResizing()) {
             if ($this->verbose) {
                 echo 'Resizing to a max of ' . ($this->maxWidth ?: '[any width]') . 'x' . ($this->maxHeight ?: '[any height]') . ': ' . $this->filePath . PHP_EOL;
             }
@@ -540,7 +540,7 @@ class Resizer
     {
         $modified = false;
         // Convert to WebP and save
-        if ($this->transformed && $this->needsConvertingToWebp()) {
+        if ($this->transformed instanceof Image_Backend && $this->needsConvertingToWebp()) {
             if ($this->verbose) {
                 echo 'Converting to webp: ' . $this->filePath . PHP_EOL;
             }
@@ -615,7 +615,7 @@ class Resizer
         }
 
         // Check if WebP is smaller
-        if ($this->transformed && $this->needsCompressing() && $this->qualityReductionIncrement > 0) {
+        if ($this->transformed instanceof Image_Backend && $this->needsCompressing() && $this->qualityReductionIncrement > 0) {
             if ($this->verbose) {
                 echo 'Compressing to ' . $this->maxSizeInMb . 'MB: ' . $this->filePath . PHP_EOL;
             }
@@ -698,28 +698,27 @@ class Resizer
         $count = $list->count();
         if ($count > 1) {
             return null;
-        } else {
-            $item = $list->first();
-            $classes = $this->getRelationsWithSpecialRules();
-            foreach ($classes as $classNameAndFieldKey => $details) {
-                $className = $details['ClassName'] ?? 'ERROR';
-                if ($item instanceof $className) {
-                    $fieldName = $details['FieldOrMethodName'] ?? 'ERROR';
-                    $image = null;
-                    if ($item->hasMethod($fieldName)) {
-                        $image = $item->$fieldName();
-                        if ($image instanceof DataList) {
-                            $image = $image->filter(['ID' => $this->file->ID]);
-                        } elseif ($image instanceof Image) {
-                            // do nothing
-                        } else {
-                            user_error('ERROR: ' . $fieldName . ' is not a valid method or field on ' . $className . ' to get an image.');
-                        }
+        }
+        $item = $list->first();
+        $classes = $this->getRelationsWithSpecialRules();
+        foreach ($classes as $classNameAndFieldKey => $details) {
+            $className = $details['ClassName'] ?? 'ERROR';
+            if ($item instanceof $className) {
+                $fieldName = $details['FieldOrMethodName'] ?? 'ERROR';
+                $image = null;
+                if ($item->hasMethod($fieldName)) {
+                    $image = $item->$fieldName();
+                    if ($image instanceof DataList) {
+                        $image = $image->filter(['ID' => $this->file->ID]);
+                    } elseif ($image instanceof Image) {
+                        // do nothing
+                    } else {
+                        user_error('ERROR: ' . $fieldName . ' is not a valid method or field on ' . $className . ' to get an image.');
                     }
+                }
 
-                    if ($image && $image->exists() && $this->file->ID === $image->ID) {
-                        return $classNameAndFieldKey;
-                    }
+                if ($image && $image->exists() && $this->file->ID === $image->ID) {
+                    return $classNameAndFieldKey;
                 }
             }
         }
