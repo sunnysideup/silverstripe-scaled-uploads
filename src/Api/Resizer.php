@@ -406,8 +406,6 @@ class Resizer
      */
     protected function applyCustomRelations(?array $moreCustomValues = []): void
     {
-        $filePath = $this->filePath;
-        $folder = trim(strval(dirname((string) $filePath)), DIRECTORY_SEPARATOR);
         $customRelationKey = $this->getCustomRelationsKey();
         // Apply custom folder settings if available
         if (! empty($this->customRelations[$customRelationKey]) && is_array($this->customRelations[$customRelationKey])) {
