@@ -107,3 +107,30 @@ SilverStripe\MimeValidator\MimeUploadValidator:
       - 'image/webp'
 
 ```
+
+## Upload fields and webp
+
+Images are converted to webp after upload (`use_webp: true`). An `UploadField` that only allows, for example, `jpg` and `png`
+would then reject the converted file with "Extension 'webp' is not allowed".
+
+To avoid this, `UploadField` is replaced (via Injector) by `Sunnysideup\ScaledUploads\Forms\ScaledUploadField`.
+It adds `webp` to the allowed extensions of a field when:
+
+- the field already allows `jpg`, `jpeg`, `png`, `gif` or `bmp`, and
+- uploads for the field's folder / relation will actually be converted to webp.
+
+Fields in a folder / relation that has `use_webp: false` (or `bypass: true`) in `custom_folders` / `custom_relations`
+are left alone, so they keep their original format and their original allowed extensions.
+This is how the icon of the web app manifest (which cannot be webp) is excluded:
+
+```yaml
+Sunnysideup\ScaledUploads\Api\Resizer:
+  custom_folders:
+    web-app-manifest:
+      use_webp: false
+  custom_relations:
+    SilverStripe\SiteConfig\SiteConfig.WebAppManifestIcon:
+      use_webp: false
+```
+
+Note that the folder rule is what applies at upload time, because the file is not yet attached to a record then.

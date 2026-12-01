@@ -1,0 +1,12 @@
+---
+Name: scaled-uploads-forms
+After:
+  - '#assetadminfield'
+Only:
+  classexists: 'SilverStripe\AssetAdmin\Forms\UploadField'
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\AssetAdmin\Forms\UploadField:
+    class: Sunnysideup\ScaledUploads\Forms\ScaledUploadField
+  SilverStripe\Forms\FileHandleField:
+    class: Sunnysideup\ScaledUploads\Forms\ScaledUploadField

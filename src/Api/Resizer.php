@@ -155,6 +155,74 @@ class Resizer
         'forceResampling',
     ];
 
+    /**
+     * Extensions of images that are converted to webp (when webp is switched on).
+     */
+    private const array EXTENSIONS_CONVERTED_TO_WEBP = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+
+    /**
+     * Will uploads for this folder / relation end up as webp files?
+     * Used by form fields to make sure that webp is always an allowed extension
+     * if (and only if) we are going to convert to webp.
+     *
+     * Uses the same rules as the conversion itself: the global setting,
+     * overruled by `custom_folders` and `custom_relations`.
+     *
+     * @param string|null $folder e.g. web-app-manifest (no leading / trailing slash)
+     * @param string|null $relationClass e.g. SilverStripe\SiteConfig\SiteConfig
+     * @param string|null $relationField e.g. WebAppManifestIcon
+     */
+    public static function will_convert_to_webp(?string $folder = null, ?string $relationClass = null, ?string $relationField = null): bool
+    {
+        $config = static::config();
+        if ($config->get('bypass_all')) {
+            return false;
+        }
+
+        $result = (bool) $config->get('use_webp');
+        $folder = trim((string) $folder, '/');
+        $folders = (array) $config->get('custom_folders');
+        $rules = $folders[$folder] ?? null;
+        if (is_array($rules)) {
+            if (! empty($rules['bypass'])) {
+                return false;
+            }
+
+            if (array_key_exists('use_webp', $rules)) {
+                $result = (bool) $rules['use_webp'];
+            }
+        }
+
+        if ($relationClass && $relationField) {
+            $relations = (array) $config->get('custom_relations');
+            $classes = [$relationClass, ...(class_exists($relationClass) ? array_values(class_parents($relationClass)) : [])];
+            foreach ($classes as $class) {
+                $rules = $relations[$class . '.' . $relationField] ?? null;
+                if (is_array($rules)) {
+                    if (! empty($rules['bypass'])) {
+                        return false;
+                    }
+
+                    if (array_key_exists('use_webp', $rules)) {
+                        $result = (bool) $rules['use_webp'];
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public static function get_extensions_converted_to_webp(): array
+    {
+        return self::EXTENSIONS_CONVERTED_TO_WEBP;
+    }
+
     public function setDryRun(?bool $dryRun): static
     {
         $this->dryRun = $dryRun;
