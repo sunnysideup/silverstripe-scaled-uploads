@@ -1,0 +1,7 @@
+Sunnysideup\ScaledUploads\Api\Resizer:
+  custom_folders:
+    web-app-manifest:
+      use_webp: false
+  custom_relations:
+    SilverStripe\SiteConfig\SiteConfig.WebAppManifestIcon:
+      use_webp: false
